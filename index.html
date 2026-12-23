@@ -123,9 +123,9 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
 
 <style>
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin:14px 0 36px}.gc{padding:20px;display:grid;gap:14px;align-content:start}.gc.wide{grid-column:1/-1}
-.o{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cell);position:relative;overflow:hidden;display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums}.o::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);transform:scale(0);transition:transform .45s var(--spring)}.o.on::before{transform:scale(1.02)}.o.on{box-shadow:none;color:var(--ci)}.o span{position:relative}.o:disabled{opacity:.42;cursor:default}.o.td{outline:2px solid var(--ink);outline-offset:2px}
+.o{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cell);display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,var(--c) 98%,transparent) center/0 0 no-repeat;transition:background-size .4s var(--spring)}.o.on{background-size:108% 108%;box-shadow:none;color:var(--ci)}.o:disabled{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cell) 42%,transparent);color:color-mix(in srgb,var(--ink) 42%,transparent);cursor:default}.o.td{outline:2px solid var(--ink);outline-offset:2px}.gc,.dw>details{isolation:isolate}
 .cal7{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.cal7 .o{aspect-ratio:1}.cal7 em{font-style:normal;font-size:13px;color:var(--sub);text-align:center}
-.cnt{display:flex;flex-wrap:wrap;gap:7px}.y365{display:grid;grid-template-columns:auto repeat(31,minmax(0,1fr));gap:3px;align-items:center;font-size:13px;color:var(--sub)}.y365 .o{aspect-ratio:1;box-shadow:inset 0 0 0 1px var(--cell)}.y365 .o.on{box-shadow:none}.y365 span{padding-right:6px;white-space:nowrap}
+.cnt{display:flex;flex-wrap:wrap;gap:7px}.beads2{display:block;width:100%;touch-action:manipulation;cursor:pointer;border-radius:8px}
 .todo{display:grid;gap:4px;max-height:236px;align-content:start}.todo button{display:flex;gap:12px;align-items:center;text-align:left;min-height:44px}.todo .o{width:28px;height:28px;flex:none}.todo .d{color:var(--sub);text-decoration:line-through}
 .dw{display:grid;gap:12px;margin-top:14px}.dw details{border-radius:26px}.dw summary{display:flex;align-items:center;gap:12px;padding:12px 22px;min-height:64px;cursor:pointer;list-style:none;border-radius:32px}.dw summary::-webkit-details-marker{display:none}.dw summary svg{transition:transform .4s var(--spring)}.dw details[open] summary svg{transform:rotate(90deg)}
 .beads{display:flex;justify-content:flex-end;padding-left:10px}.bd{width:26px;height:26px;border-radius:50%;flex:none;display:inline-block;background:var(--c)}.beads .bd{margin-left:-7px;box-shadow:0 0 0 2px var(--solid)}
@@ -520,11 +520,37 @@ const goalCard=g=>{
  const t=ymd(today()),k=isDone(g),wide=g.kind=='day'&&g.scope=='y';let b=''
  const o=(d,txt='')=>`<button class="o ${g.checks.includes(d)?'on':''} ${d==t?'td':''}" data-d="${d}" ${d>t?'disabled':''} aria-label="${dot(d)}" aria-pressed="${g.checks.includes(d)}"><span>${txt}</span></button>`
  if(g.kind=='day'&&!wide){const[y,m]=g.period.split('-').map(Number),n=new Date(y,m,0).getDate(),f=new Date(y,m-1,1).getDay();b=`<div class="cal7">${[...week].map(w=>`<em>${w}</em>`).join('')}${'<span></span>'.repeat(f)}${[...Array(n)].map((_,i)=>o(g.period+'-'+p2(i+1),i+1)).join('')}</div>`}
- if(wide)b=`<div class="y365">${[...Array(12)].map((_,m)=>{const n=new Date(+g.period,m+1,0).getDate();return`<span>${m+1}월</span>`+[...Array(31)].map((_,i)=>i<n?o(g.period+'-'+p2(m+1)+'-'+p2(i+1)):'<b></b>').join('')}).join('')}</div>`
- if(g.kind=='count'){const z=g.target<=12?46:g.target<=31?38:g.target<=80?26:16;b=`<div class="cnt">${[...Array(g.target)].map((_,i)=>`<button class="o ${i<g.n?'on':''}" data-n="${i+1}" style="width:${z}px;height:${z}px" aria-label="${i+1}번째"><span>${z>30?i+1:''}</span></button>`).join('')}</div>`}
+ if(wide)b=`<canvas class="beads2" tabindex="0" role="application" aria-label="${g.period}년 하루하루. 화살표 키로 옮기고 스페이스로 체크해요."></canvas>`
+ if(g.kind=='count'&&g.target>80)b=`<canvas class="beads2" tabindex="0" role="application" aria-label="${g.target}번 채우기. 화살표 키로 옮기고 스페이스로 채워요."></canvas>`
+ else if(g.kind=='count'){const z=g.target<=12?46:g.target<=31?38:26;b=`<div class="cnt">${[...Array(g.target)].map((_,i)=>`<button class="o ${i<g.n?'on':''}" data-n="${i+1}" style="width:${z}px;height:${z}px" aria-label="${i+1}번째"><span>${z>30?i+1:''}</span></button>`).join('')}</div>`}
  if(g.kind=='todo')b=`<div class="todo">${g.todos.map((x,i)=>`<button data-t="${i}" aria-pressed="${x.d}"><span class="o ${x.d?'on':''}"></span><span class="${x.d?'d':''}">${esc(x.t)}</span></button>`).join('')}</div>`
  const q=g.kind=='day'&&t.startsWith(g.period)?`<button class="btn lt" data-today>${g.checks.includes(t)?'오늘 체크 취소':'오늘 체크'}</button>`:g.kind=='count'&&g.n<g.target?'<button class="btn lt" data-plus>한 번 더 채우기</button>':''
  return`<article class="flat gc ${wide?'wide':''}" data-g="${g.id}" style="--c:${g.color};--ci:${on(g.color)}"><div class="row"><div class="grow"><h3 style="font-size:18px">${esc(g.title)}</h3><p class="sub num"><b data-got>${got(g)}</b> / ${full(g)}${{day:'일',count:'번',todo:'개'}[g.kind]}${k?' 완료':''}</p></div>${k?`<span class="bd" style="width:32px;height:32px;--c:${blend(S.base,g.color)}" data-tip="라이프 캘린더에 이 색으로 물들었어요"></span>`:''}<button class="ic" data-ed aria-label="${esc(g.title)} 고치기">${I.more}</button></div>${b}${q?`<div>${q}</div>`:''}</article>`
+}
+const beads=(c,g,set)=>{
+ const yr=g.kind=='day',y=+g.period.slice(0,4),t=today(),x=c.getContext('2d'),n=yr?gap(new Date(y,0,1),new Date(y+1,0,1)):g.target
+ let p,py,cols,left,cur=-1,ring=false,pop=null
+ const pos=i=>{if(!yr)return[left+(i%cols+.5)*p,(Math.floor(i/cols)+.5)*py];const d=new Date(y,0,1+i);return[left+(d.getDate()-.5)*p,(d.getMonth()+.5)*py]}
+ const at=(a,b)=>{const k=Math.floor((a-left)/p),q=Math.floor(b/py);if(k<0||q<0||k>=cols)return-1;if(!yr){const i=q*cols+k;return i<n?i:-1}return q<12&&k<new Date(y,q+1,0).getDate()?gap(new Date(y,0,1),new Date(y,q,k+1)):-1}
+ const now=yr?gap(new Date(y,0,1),t):-1,key=i=>ymd(new Date(y,0,1+i)),off=i=>yr&&i>now
+ const draw=()=>{
+  const w=c.clientWidth;if(!w)return
+  const e=getComputedStyle(c),v=k=>e.getPropertyValue(k).trim(),r=devicePixelRatio||1,rows=yr?12:0
+  left=yr?32:0;cols=yr?31:Math.floor(w/Math.max(18,Math.min(24,w/18)));p=(w-left)/cols;py=yr?Math.max(p,22.5):p;const h=Math.ceil((rows||Math.ceil(n/cols))*py)+2
+  c.width=w*r;c.height=h*r;c.style.height=h+'px';x.scale(r,r)
+  const C=g.color,line=v('--cell'),ink=v('--ink'),sub=v('--sub'),R=p*.4,has=yr?new Set(g.checks):null
+  if(yr){x.fillStyle=sub;x.font=`500 ${Math.min(13,Math.max(12,p))}px "Pretendard Variable",sans-serif`;x.textBaseline='middle';for(let m=0;m<12;m++)x.fillText(m+1+'월',0,(m+.5)*py)}
+  for(let i=0;i<n;i++){const[a,b]=pos(i),o=yr?has.has(key(i)):i<g.n;let k=o?1:0;if(pop&&pop.i==i)k=o?pop.k:1-pop.k
+   if(k<1){x.globalAlpha=off(i)?.42:1;x.beginPath();x.arc(a,b,R-.5,0,7);x.lineWidth=1;x.strokeStyle=line;x.stroke();x.globalAlpha=1}
+   if(k>0){x.beginPath();x.arc(a,b,R*k,0,7);x.fillStyle=C;x.fill()}
+   if(i==now||ring&&i==cur){x.beginPath();x.arc(a,b,p*.5+.6,0,7);x.lineWidth=1.6;x.strokeStyle=ink;x.stroke()}}
+ }
+ const go=i=>{if(i<0||off(i))return;set(yr?key(i):i+1==g.n?i:i+1);if(!yr||calm.matches){draw();return}
+  const t0=performance.now(),f=q=>{const k=Math.min(1,Math.max(0,(q-t0)/220));pop=k<1?{i,k:1-(1-k)**3}:null;draw();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ c.onclick=e=>{e.stopPropagation();const b=c.getBoundingClientRect();cur=at(e.clientX-b.left,e.clientY-b.top);ring=false;go(cur)}
+ c.onkeydown=e=>{const v={ArrowLeft:-1,ArrowRight:1,ArrowUp:yr?-30:-cols,ArrowDown:yr?30:cols}[e.key];if(v){e.preventDefault();cur=cur<0?Math.max(0,now):Math.max(0,Math.min(n-1,cur+v));ring=true;draw()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();go(cur)}}
+ c.onblur=()=>{if(ring){ring=false;draw()}}
+ c.draw=draw;draw()
 }
 const stepper=(id,t)=>`<button class="ic" id="${id}-p" aria-label="이전">${I.l}</button><h2 class="num">${t}</h2><button class="ic" id="${id}-n" aria-label="다음">${I.r}</button>`
 let opened=null
@@ -544,8 +570,9 @@ const goalsView=()=>{
  $$('[data-g]').forEach(c=>{
   const g=S.goals.find(x=>x.id==c.dataset.g),num=()=>$('[data-got]',c).textContent=got(g)
   $('[data-ed]',c).onclick=()=>goalForm(g)
-  const chk=d=>touch(g,()=>{const i=g.checks.indexOf(d);i<0?g.checks.push(d):g.checks.splice(i,1);const b=$(`[data-d="${d}"]`,c);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0);const q=$('[data-today]',c);if(q)q.textContent=g.checks.includes(ymd(today()))?'오늘 체크 취소':'오늘 체크';num()})
-  const cnt=n=>touch(g,()=>{g.n=n;$$('[data-n]',c).forEach(b=>b.classList.toggle('on',+b.dataset.n<=n));num()})
+  const chk=d=>touch(g,()=>{const i=g.checks.indexOf(d);i<0?g.checks.push(d):g.checks.splice(i,1);const b=$(`[data-d="${d}"]`,c);if(b){b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0)}else $('.beads2',c)?.draw?.();const q=$('[data-today]',c);if(q)q.textContent=g.checks.includes(ymd(today()))?'오늘 체크 취소':'오늘 체크';num()})
+  const cnt=n=>touch(g,()=>{g.n=n;$$('[data-n]',c).forEach(b=>b.classList.toggle('on',+b.dataset.n<=n));$('.beads2',c)?.draw?.();num()})
+  const cv=$('.beads2',c);if(cv)beads(cv,g,v=>g.kind=='day'?chk(v):cnt(v))
   c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)chk(b.dataset.d);else if('today'in b.dataset)chk(ymd(today()));else if(b.dataset.n)cnt(+b.dataset.n==g.n?g.n-1:+b.dataset.n);else if('plus'in b.dataset)cnt(Math.min(g.target,g.n+1));else if(b.dataset.t)touch(g,()=>{const x=g.todos[b.dataset.t];x.d=!x.d;b.children[0].classList.toggle('on',x.d);b.children[1].classList.toggle('d',x.d);b.setAttribute('aria-pressed',x.d);num()})})
  })
 }
@@ -1134,7 +1161,7 @@ const route=()=>{
  tab=n;dock();cancelAnimationFrame(hop);hop=requestAnimationFrame(()=>{hop=requestAnimationFrame(()=>swap(go,d))})
 }
 addEventListener('hashchange',()=>{if(S.birth&&!$('.ob'))route()})
-let rw=0,rh=0;const ro=new ResizeObserver(()=>{if(rw==view.clientWidth){if(tab=='diary')mini();if(rh!=view.clientHeight&&!$('.ob')){rh=view.clientHeight;if(tab=='life'){drawCal();dots()}if(phone()&&tab=='money')render()}return}rh=view.clientHeight;rw=view.clientWidth;delete was.dock;dock();slides();if($('.ob')){drawCal();return}if(tab=='life')drawCal();if(tab=='money'&&$('#san')){const k=mp=='y'?String(md.getFullYear()):ymd(md).slice(0,7);sankey(S.tx.filter(x=>x.d.startsWith(k)))}if(tab=='diary')mini();if(tab=='money'||tab=='books'&&bcols!=colsNow())render();dots()});ro.observe(view)
+let rw=0,rh=0;const ro=new ResizeObserver(()=>{if(rw==view.clientWidth){if(tab=='diary')mini();if(rh!=view.clientHeight&&!$('.ob')){rh=view.clientHeight;if(tab=='life'){drawCal();dots()}if(phone()&&tab=='money')render()}return}rh=view.clientHeight;rw=view.clientWidth;delete was.dock;dock();slides();if($('.ob')){drawCal();return}if(tab=='life')drawCal();if(tab=='money'&&$('#san')){const k=mp=='y'?String(md.getFullYear()):ymd(md).slice(0,7);sankey(S.tx.filter(x=>x.d.startsWith(k)))}if(tab=='diary')mini();if(tab=='goals')$$('.beads2').forEach(c=>c.draw?.());if(tab=='money'||tab=='books'&&bcols!=colsNow())render();dots()});ro.observe(view)
 
 const stuck=()=>{
  hold=true;dress();tab='life';render()
@@ -1149,7 +1176,7 @@ const boot=async d=>{
  dress();if(S.birth){route();if(d?.top)view.scrollTop=d.top;dphotos=d?.pics||[];if(d?.f){const f=d.f,by=(k)=>S[k].find(x=>x.id==f.id);gm=gm||new Date(today().getFullYear(),today().getMonth(),1);gy=gy||today().getFullYear();md=md||gm;if(f.kind=='goal')goalForm(by('goals'),f.scope);if(f.kind=='tx')txForm(by('tx'));if(f.kind=='book')bookForm(by('books'),f.fin);if(f.kind=='post'&&by('posts'))postForm(by('posts'));if(cur){Object.assign(cur.v,f.v);const c=cur;form(c)}}}
  else{tab='life';render();born()}
  daily()
- document.fonts?.ready.then(()=>{if(tab=='life')drawCal();else if(phone()&&tab=='money')render()})
+ document.fonts?.ready.then(()=>{if(tab=='life')drawCal();else if(tab=='goals')$$('.beads2').forEach(c=>c.draw?.());else if(phone()&&tab=='money')render()})
 }
 boot()
 navigator.storage?.persist?.().catch(()=>{})
