@@ -36,7 +36,7 @@ async function page(req) {
   const old = await box.match('./')
   const net = fetch(req.url, { cache: 'no-cache' }).then(r => {
     if (r.ok) box.put('./', r.clone())
-    return r
+    return r.ok || !old ? r : old
   })
   if (!old) return net
   const wait = new Promise(ok => setTimeout(() => ok(old), 2500))
