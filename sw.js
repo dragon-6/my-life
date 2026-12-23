@@ -34,7 +34,7 @@ self.addEventListener('activate', e => {
 async function page(req) {
   const box = await caches.open(APP)
   const old = await box.match('./')
-  const net = fetch(req).then(r => {
+  const net = fetch(req.url, { cache: 'no-cache' }).then(r => {
     if (r.ok) box.put('./', r.clone())
     return r
   })
