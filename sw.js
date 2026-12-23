@@ -12,6 +12,12 @@ const FILES = [
   './icons/apple-touch-icon.png'
 ]
 
+let off = false
+
+self.addEventListener('message', e => {
+  if (e.data == 'erase') off = true
+})
+
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)).then(() => self.skipWaiting()))
 })
@@ -61,7 +67,7 @@ async function cover(req) {
 
 self.addEventListener('fetch', e => {
   const req = e.request
-  if (req.method != 'GET') return
+  if (off || req.method != 'GET') return
   const url = new URL(req.url)
   if (req.mode == 'navigate') return e.respondWith(page(req))
   if (url.origin == location.origin) return e.respondWith(file(req))

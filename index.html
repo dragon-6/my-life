@@ -245,8 +245,8 @@ const paintBg=k=>{if(big[k])return big[k];const c=document.createElement('canvas
 const plain={white:{n:'화이트',t:'light',c:'#ffffff',g:'linear-gradient(160deg,#ffffff 30%,#f1f4f5)'},black:{n:'블랙',t:'dark',c:'#000000',g:'linear-gradient(160deg,#000000 30%,#0e1012)'}}
 
 const start=()=>({birth:'',span:100,unit:'w',fit:false,base:'#3fae7f',mix:{},v:4,gap:12,rim:45,pane:100,pb:4,shape:'round',bg:{id:'white',blur:0,dim:0,photo:'',tone:'light'},goals:[],posts:[],tx:[],books:[],shelf:'머문 문장들',genres:['한국문학','고전 소설','외국 소설','외국 수필','인문·과학','실용'],group:'all',sort:'end',kakao:'',draft:'',remind:'d',bkAt:'',bkAsk:''})
-let S=start(), tab='life', dbp=null, timer, sel=-1, flash=null
-const open=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('my-hundred-years',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}))
+let S=start(), tab='life', dbp=null, gone=false, timer, sel=-1, flash=null
+const open=()=>gone?Promise.reject():dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('my-hundred-years',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();if(!gone){gone=true;bye()}};ok(d)};q.onerror=()=>no(q.error)}))
 const load=async()=>{try{const d=await open();return await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}catch(e){return null}}
 const put=async()=>{clearTimeout(timer);timer=0;try{const d=await open();d.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'s')}catch(e){}}
 const box=async(m,f)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('kv',m);let v;f(t.objectStore('kv'),x=>v=x);t.oncomplete=()=>ok(v);t.onerror=t.onabort=()=>no(t.error)})}
@@ -724,7 +724,8 @@ const settings=()=>{
  <div class="two"><label class="f"><span>태어난 날</span><input class="in" type="date" id="sb" value="${S.birth}" min="1920-01-01" max="${ymd(today())}"></label><label class="f"><span>달력 길이</span><select class="in" id="ss">${[80,90,100,110,120].map(n=>`<option ${n==S.span?'selected':''} value="${n}">${n}년</option>`).join('')}</select></label></div>
  <div class="f"><span>자동 백업</span><p class="sub">하루에 한 번, 앱을 처음 열 때 그때까지의 기록을 앱 안에 보관해요. 최근 7번까지 남아요.</p>${keeps.length?`<div class="row"><select class="in grow" id="kpd" aria-label="되돌릴 날짜">${[...keeps].reverse().map(k=>`<option value="${esc(k)}">${esc(new Date(k.slice(2)+'T00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'}))}</option>`).join('')}</select><button class="btn lt" id="kpb">되돌리기</button></div>`:'<p class="sub">아직 보관된 기록이 없어요.</p>'}</div>
  <div class="f"><span>백업 파일 저장 알림</span><div>${seg('rmd',[['d','매일'],['w','매주'],['n','끄기']],S.remind)}</div></div>
- <div class="f"><span>기록</span><p class="sub">앱을 지우면 앱 안의 기록과 자동 백업도 함께 사라져요. 백업 파일을 저장해 두면 되살릴 수 있어요.${S.bkAt?` 마지막 파일 저장은 ${esc(S.bkAt.replaceAll('-','.'))}이에요.`:''}</p><div class="row" style="flex-wrap:wrap"><button class="btn lt" id="bks">백업 저장</button><label class="btn lt" style="display:inline-grid;place-items:center;cursor:pointer" tabindex="0">백업 불러오기<input type="file" id="bkf" accept=".json,application/json" hidden></label>${hasEx()?'<button class="btn lt" id="sw">예시만 지우기</button>':'<button class="btn lt" id="sa">예시 채우기</button>'}<button class="btn lt" id="sr">처음부터 다시</button></div></div></div>`
+ <div class="f"><span>기록</span><p class="sub">앱을 지우면 앱 안의 기록과 자동 백업을 잃을 수 있어요. 백업 파일을 저장해 두면 되살릴 수 있어요.${S.bkAt?` 마지막 파일 저장은 ${esc(S.bkAt.replaceAll('-','.'))}이에요.`:''}</p><div class="row" style="flex-wrap:wrap"><button class="btn lt" id="bks">백업 저장</button><label class="btn lt" style="display:inline-grid;place-items:center;cursor:pointer" tabindex="0">백업 불러오기<input type="file" id="bkf" accept=".json,application/json" hidden></label>${hasEx()?'<button class="btn lt" id="sw">예시만 지우기</button>':'<button class="btn lt" id="sa">예시 채우기</button>'}<button class="btn lt" id="sr">처음부터 다시</button></div></div>
+ <div class="f"><span>앱을 지우기 전에</span><p class="sub">아이콘만 지우면 기록이 기기에 남을 수 있어요. 먼저 여기서 지우면 남지 않아요.</p><div><button class="btn lt" id="lv">이 기기에서 모두 지우기</button></div></div></div>`
  if(!dlg.open)dlg.showModal();slides();dlg.scrollTop=y
  const re=()=>soft(()=>{save();dress();render();if(dlg.open)settings()})
  $('#sx').onclick=()=>dlg.close()
@@ -738,7 +739,7 @@ const settings=()=>{
  $('#ss').onchange=e=>{S.span=+e.target.value;sel=-1;re()}
  if($('#sw'))$('#sw').onclick=()=>{wipe();settings()};if($('#sa'))$('#sa').onclick=()=>{sample();re()}
  onseg('rmd',v=>{S.remind=v;re()});if($('#kpb'))$('#kpb').onclick=()=>recall($('#kpd').value)
- $('#bks').onclick=backup;$('#bkf').onchange=e=>{const f=e.target.files[0];if(f)openBackup(f)}
+ $('#lv').onclick=leave;$('#bks').onclick=backup;$('#bkf').onchange=e=>{const f=e.target.files[0];if(f)openBackup(f)}
  $('#sr').onclick=e=>{const q=e.target;if(!q.dataset.ok){q.dataset.ok=1;q.textContent='기록과 자동 백업을 모두 지울까요? 한 번 더 누르기';return}S=start();sel=-1;forget();put();dlg.close();dress();location.hash='life';render();born()}
 }
 const bright=u=>new Promise(ok=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let l=0,X=0,Y=0,C=0,n=d.length/4
@@ -884,6 +885,28 @@ const recall=async k=>{
  swapIn(o)
 }
 const forget=()=>{keeps=[];box('readwrite',st=>{const q=st.getAllKeys();q.onsuccess=()=>q.result.filter(k=>/^[bp]:/.test(k)).forEach(k=>st.delete(k))}).catch(()=>{})}
+const erase=async()=>{
+ clearTimeout(timer)
+ await box('readwrite',st=>st.clear());(await open()).close();gone=true;dbp=null
+ await new Promise(ok=>{const q=indexedDB.deleteDatabase('my-hundred-years');q.onsuccess=q.onerror=q.onblocked=ok})
+ try{navigator.serviceWorker?.controller?.postMessage('erase');for(const k of await caches.keys())if(k.startsWith('my-life-'))await caches.delete(k);await(await navigator.serviceWorker?.getRegistration())?.unregister()}catch(e){}
+}
+const bye=()=>{
+ clearTimeout(timer);S=start();keeps=[];if(dlg.open)dlg.close();$('#toast').classList.remove('on');$('.ob')?.remove();dress();tab='life';render()
+ const o=document.createElement('div');o.className='ob';o.innerHTML='<form class="glass" style="text-align:center"><h2 style="font-size:26px">모두 지웠어요</h2><p class="sub">이제 홈 화면에서 my life 아이콘을 지우면 돼요. 따로 저장한 백업 파일과 PDF는 파일 앱에서 지워 주세요.</p><button class="btn lt">처음부터 다시 쓰기</button></form>'
+ document.body.append(o);$('form',o).onsubmit=e=>{e.preventDefault();location.hash='';location.reload()}
+}
+const leave=()=>{
+ dlg.className='';cur=null
+ dlg.innerHTML=`<div class="dl"><h2>이 기기에서 모두 지울까요?</h2><p>목표, 일기, 가계부, 책장과 자동 백업, 카카오 키, 오프라인용 파일까지 지워요. 되돌릴 수 없으니 필요하면 백업 파일을 먼저 저장하세요.</p><div class="row" style="flex-wrap:wrap;justify-content:flex-end"><button class="btn lt" id="lb">백업 저장</button><button class="btn lt" id="ln">그만두기</button><button class="btn" id="ly">모두 지우기</button></div></div>`
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+ $('#lb').onclick=backup;$('#ln').onclick=()=>dlg.close()
+ $('#ly').onclick=async()=>{
+  $('#ly').disabled=true
+  try{await erase()}catch(e){dlg.close();toast('지우지 못했어요. 앱을 닫았다가 다시 열고 눌러 주세요');return}
+  bye()
+ }
+}
 const nudge=()=>{
  const t=ymd(today());if(S.remind=='n'||!S.birth||$('.ob')||S.bkAsk==t||S.bkAt==t||!['goals','posts','tx','books'].some(q=>S[q].some(x=>!x.ex)))return
  if(S.remind=='w'&&S.bkAt){const d=new Date(S.bkAt+'T00:00');d.setDate(d.getDate()+7);if(ymd(d)>t)return}
