@@ -36,7 +36,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4.4vw,42px);line-height:1.1;letter-s
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
 #bg,#dim{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center}#dim{z-index:-1;background:#000;opacity:0;pointer-events:none}
-main{height:100%;overflow:hidden auto;padding:26px max(20px,4vw) calc(128px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+:root{--pt:26px}main{height:100%;overflow:hidden auto;padding:var(--pt) max(20px,4vw) calc(128px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
 .wrap{max-width:1180px;margin:auto}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 14px;margin-bottom:20px}.top>div:first-child{flex:1 1 260px}.top p{opacity:.88;margin-top:6px}.top>div:first-child,.wrap>h2,.wrap>.row h2,p.sub.nt{text-shadow:0 0 16px var(--halo),0 0 3px var(--halo)}p.sub.nt{color:var(--ink);text-align:center;margin-top:26px}
 .glass{background:var(--glass);border-radius:26px;box-shadow:var(--rim);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -48,13 +48,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .seg{display:inline-flex;position:relative;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:24px;padding:4px}.seg button{position:relative;min-height:38px;padding:0 16px;border-radius:19px;font-weight:550;font-size:15px;white-space:nowrap;transition:color .3s}.seg button[aria-pressed=true]{color:var(--btnink)}
 .th{position:absolute;top:4px;bottom:4px;left:0;border-radius:32px;background:var(--btn);transition:transform .5s var(--spring),width .5s var(--spring)}
 ::view-transition{pointer-events:none}::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:out .3s cubic-bezier(.3,0,.3,1) both}::view-transition-new(root){mix-blend-mode:normal;animation:none}@keyframes out{to{opacity:0}}
-#ghost{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}#ghost>div{height:100%;overflow:hidden;padding:26px max(20px,4vw) 128px}@media(max-width:600px){#ghost>div{padding-top:18px}}
+#ghost{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}#ghost>div{height:100%;overflow:hidden;padding:var(--pt) max(20px,4vw) 128px}
 ::view-transition-old(dock){display:none}::view-transition-new(dock){animation:none}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 html{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;opacity:0;transition:height .4s var(--spring),opacity .3s,content-visibility .4s allow-discrete}details[open]::details-content{height:auto;opacity:1}
 .row{display:flex;align-items:center;gap:10px}.grow{flex:1}.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
 .empty{padding:34px 20px;text-align:center;color:var(--sub)}.link{text-decoration:underline;text-underline-offset:3px;min-height:32px}
-@media(max-width:600px){main{padding-top:18px}.pad{padding:18px 16px}}
+@media(max-width:600px){:root{--pt:18px}@media(display-mode:standalone){:root{--pt:34px}}.pad{padding:18px 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -97,7 +97,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
 .lm{position:relative;display:inline-block}.lm h1 button{text-align:left;font:inherit;letter-spacing:inherit;line-height:inherit;transition:opacity .3s;display:block}.lm h1 button:hover{opacity:.7}
 .pop{text-shadow:none;font-size:16px;position:absolute;left:-10px;top:calc(100% + 10px);z-index:4;min-width:196px;padding:8px;border-radius:20px;background:var(--sheet);box-shadow:inset 0 0 0 1px var(--line),0 14px 40px -18px rgba(0,0,0,.3);display:grid;gap:2px;visibility:hidden;opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .36s var(--spring),visibility .22s}.pop.on{visibility:visible;opacity:1;transform:none}.pop button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:13px;text-align:left;font-weight:550}.pop button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.top{position:relative;z-index:3}.top:has(>.row>.btn)>div:first-child{flex:1 1 0}@media(max-width:600px){.top:has(>.row>.btn){align-items:flex-start}}.pr{flex-wrap:wrap;gap:6px 2px;margin:-4px 0 14px -10px}.pr .seg{margin-left:auto}@media(max-width:380px){.pr .seg button{padding:0 11px}.dt{font-size:11px!important;letter-spacing:-.05em!important}}
 .life{font-size:32px;font-weight:300;letter-spacing:.01em;opacity:.58}
-.poster{position:relative;padding:20px 20px 22px 12px}.poster::before{content:"";position:absolute;inset:0;border-radius:26px;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(var(--pb,4px));backdrop-filter:blur(var(--pb,4px));opacity:var(--pane,1)}
+.poster{position:relative;padding:20px 16px 22px}.poster::before{content:"";position:absolute;inset:0;border-radius:26px;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(var(--pb,4px));backdrop-filter:blur(var(--pb,4px));opacity:var(--pane,1)}
 #box{position:relative;width:100%}#cal{display:block;margin:auto;touch-action:manipulation;cursor:pointer;border-radius:8px}
 .now,.flash,#hov{position:absolute;pointer-events:none;border-radius:var(--rd,50%)}.now{box-shadow:0 0 0 2px var(--ink);animation:beat 2.8s ease-in-out infinite}@keyframes beat{50%{opacity:.35}}
 .flash{animation:fl 1.6s var(--spring) both}@keyframes fl{0%{transform:scale(0);opacity:1}45%{transform:scale(1.8);opacity:1}100%{transform:scale(1);opacity:0}}
@@ -110,7 +110,10 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
 @media(min-width:980px){.lifeg.std{grid-template-columns:minmax(0,860px) var(--sw)}.std .side{position:fixed;top:26px;width:var(--sw);height:calc(100dvh - 126px);display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none;border-radius:26px}.std .side>*{flex:none}.std .side>#info{flex:1.5 0 210px;height:auto}.std .side>#wins{flex:1 0 176px;height:auto}.side .lst{overscroll-behavior:contain}.fit .side{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1240px){.std .side{height:calc(100dvh - 52px)}}
 @media(min-width:1660px){.lifeg.std{grid-template-columns:var(--sw) minmax(0,860px) var(--sw)}.std .col{grid-column:2}.std .sidec{grid-column:3}}
-@media(max-width:600px){.poster{padding:16px 12px 18px 6px;margin:0 -8px}}
+@media(max-width:600px){.poster{padding:16px 10px;margin:0 -8px}}
+#cap{display:none}
+@media(max-width:700px){main:has(.lifeg){scroll-snap-type:y mandatory}.lifeg{gap:0;--dk:calc(max(14px,env(safe-area-inset-bottom,0px)) + 84px)}.lifeg .col{display:flex;flex-direction:column;height:calc(var(--vh,100dvh) - var(--pt));padding-bottom:var(--dk);scroll-snap-align:start;scroll-margin-top:var(--pt)}.lifeg .col>*{flex:none}.lifeg .top{flex-wrap:nowrap;margin-bottom:14px}.lifeg .top>div:first-child{flex:1 1 auto}.lifeg .poster{flex:1 1 0;min-height:0;display:flex;flex-direction:column}.lifeg #box{flex:1 1 0;min-height:0;display:grid;place-items:center}.lifeg .col p.sub.nt{margin-top:10px;font-size:13px}.sidec{scroll-snap-align:start;padding-top:var(--pt);min-height:calc(var(--vh,100dvh) - 128px)}.lifeg .side{display:flex;flex-direction:column;min-height:calc(var(--vh,100dvh) - var(--pt) - var(--dk))}.lifeg .side>*{flex:none}.lifeg .side>#info{flex:1.3 0 200px;height:auto;max-height:420px}.lifeg .side>#wins{flex:1 0 190px;height:auto;max-height:420px}#fit{display:none}
+#cap{position:relative;display:flex;flex:none;align-items:center;justify-content:center;gap:6px;align-self:center;min-height:44px;margin:0 0 -12px;padding:0 14px;color:var(--sub);font-size:14px;font-weight:550}#cap svg{width:16px;height:16px}}
 .ob{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px}.ob form{padding:30px;width:min(440px,100%);display:grid;gap:18px;background:var(--sheet)}.ob input.yr{font:700 58px/1.1 var(--serif);border:0;background:none;width:100%;text-align:center;letter-spacing:-.03em;outline-offset:0;border-radius:16px;appearance:textfield;-moz-appearance:textfield}.yr::-webkit-inner-spin-button{display:none}
 </style>
 
@@ -383,7 +386,7 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('.lm'))menu(false)})
 addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#mp2.on')){menu(false);$('#ml').focus()}})
 const lifeView=()=>{
  const n=nowAt(),all=S.span*per(),d=gap(bday(0),today())+1
- view.innerHTML=`<div class="wrap lw"><div class="lifeg ${S.fit?'fit':'std'}"><div class="col"><div class="top" style="align-items:center"><div><div class="lm"><h1 class="life"><button id="ml" aria-haspopup="true" aria-expanded="false" aria-controls="mp2" aria-label="my life, 보기와 설정 열기">my life</button></h1><div class="pop" id="mp2"><button id="fit">${S.fit?I.big:I.fit}${S.fit?'크게 보기':'한눈에 보기'}</button><button id="gear">${I.set}설정</button></div></div></div><div class="row" style="flex-wrap:wrap">${seg('unit',[['w','주'],['m','월'],['y','년']],S.unit)}</div></div><div class="poster"><div id="box"><canvas id="cal" tabindex="0" role="application" aria-label="라이프 캘린더. 화살표 키로 칸을 옮길 수 있어요."></canvas><i id="hov"></i><div id="over"></div></div></div>${note()}</div>
+ view.innerHTML=`<div class="wrap lw"><div class="lifeg ${S.fit?'fit':'std'}"><div class="col"><div class="top" style="align-items:center"><div><div class="lm"><h1 class="life"><button id="ml" aria-haspopup="true" aria-expanded="false" aria-controls="mp2" aria-label="my life, 보기와 설정 열기">my life</button></h1><div class="pop" id="mp2"><button id="fit">${S.fit?I.big:I.fit}${S.fit?'크게 보기':'한눈에 보기'}</button><button id="gear">${I.set}설정</button></div></div></div><div class="row" style="flex-wrap:wrap">${seg('unit',[['w','주'],['m','월'],['y','년']],S.unit)}</div></div><div class="poster"><div id="box"><canvas id="cal" tabindex="0" role="application" aria-label="라이프 캘린더. 화살표 키로 칸을 옮길 수 있어요."></canvas><i id="hov"></i><div id="over"></div></div><button id="cap"></button></div>${note()}</div>
  <div class="sidec"><aside class="side" aria-label="내 삶 요약" tabindex="0"><section class="glass pad"><p class="days"><b class="num">${d.toLocaleString()}</b> 일째</p><p style="margin-top:12px">${S.span}년 중 <b>${(d/(gap(bday(0),bday(S.span)))*100).toFixed(1)}%</b>를 지나왔고, 아직 <b class="num">${Math.max(0,all-n-1).toLocaleString()}칸</b>이 비어 있어요.</p></section><section class="glass pad fix" id="info" aria-live="polite"></section><section class="glass pad fix" id="wins"></section></aside></div></div></div>`
  onseg('unit',v=>{soft(()=>{S.unit=v;sel=-1;save();render()})})
  $('#fit').onclick=()=>{soft(()=>{S.fit=!S.fit;save();render()})}
@@ -391,16 +394,19 @@ const lifeView=()=>{
  drawCal();info();winList()
 }
 let G=null
+const phone=()=>innerWidth<=700
 const shape=(x,a,b,s)=>{x.beginPath();x.roundRect(a,b,s,s,S.shape=='round'?s/2:s*.26)}
 const ink2=i=>{if(S.unit=='y')return i<=nowAt()?S.base:null;return tint(mid(cell(i)),wins())||(i<=nowAt()?S.base:null)}
 const drawCal=()=>{
  const c=$('#cal');if(!c)return
- const box=$('#box'),W=box.clientWidth,n=per(),all=S.span*n,cols={w:52,m:24,y:10}[S.unit],rows=Math.ceil(all/cols),gx=30,gy=S.unit=='w'?22:6
+ document.documentElement.style.setProperty('--vh',view.clientHeight+'px')
+ const pg=phone(),box=$('#box'),W=box.clientWidth,n=per(),all=S.span*n,cols={w:52,m:24,y:10}[S.unit],rows=Math.ceil(all/cols),gx=pg?26:30,gy=S.unit=='w'?22:6
  let flip=false,p
- if(S.fit){const H=Math.max(420,innerHeight-230),a=Math.min((W-gx)/cols,(H-gy)/rows),b=S.unit=='w'?Math.min((W-gx)/rows,(H-gy)/cols):0;flip=b>a;p=Math.max(a,b)}
- else p=Math.min((W-gx)/cols,{w:15,m:31,y:76}[S.unit])
- p=Math.max(4,p)
- const cw=Math.floor((flip?rows:cols)*p+gx+2),ch=Math.ceil((flip?cols:rows)*p+gy+3),r=devicePixelRatio||1,dark=document.documentElement.dataset.tone=='dark'
+ if(pg)p=Math.min((W-gx*2)/cols,(box.clientHeight-gy-3)/rows,{w:15,m:31,y:76}[S.unit])
+ else if(S.fit){const H=Math.max(420,innerHeight-230),a=Math.min((W-gx*2)/cols,(H-gy)/rows),b=S.unit=='w'?Math.min((W-gx*2)/rows,(H-gy)/cols):0;flip=b>a;p=Math.max(a,b)}
+ else p=Math.min((W-gx*2)/cols,{w:15,m:31,y:76}[S.unit])
+ p=Math.max(pg?3:4,p)
+ const cw=Math.floor((flip?rows:cols)*p+gx*2),ch=Math.ceil((flip?cols:rows)*p+gy+3),r=devicePixelRatio||1,dark=document.documentElement.dataset.tone=='dark'
  c.width=cw*r;c.height=ch*r;c.style.width=cw+'px';c.style.height=ch+'px'
  const x=c.getContext('2d'),ink=getComputedStyle(document.documentElement).getPropertyValue('--sub'),w=wins(),now=nowAt(),s=Math.max(2.5,p*(1-S.gap/100)),o=(p-s)/2
  x.scale(r,r);x.font=`500 ${Math.min(13,Math.max(10,p*.85))}px "Pretendard Variable",sans-serif`;x.fillStyle=ink
@@ -423,16 +429,16 @@ const drawCal=()=>{
  box.style.setProperty('--rd',S.shape=='round'?'50%':'26%')
  marks()
  const h=$('#hov')
- c.onpointermove=e=>{const i=hit(e);tipAt(i<0?'':label(i),e.clientX,e.clientY);if(i<0||e.pointerType=='touch'){h.className='';return}const[a,b]=at(i);h.style.cssText=`left:${a+c.offsetLeft}px;top:${b}px;width:${s}px;height:${s}px;--c:${ink2(i)||(dark?'#55595e':'#c9cfd3')}`;h.className=p<34?'on':''}
+ c.onpointermove=e=>{const i=hit(e);tipAt(i<0?'':label(i),e.clientX,e.clientY);if(i<0||e.pointerType=='touch'){h.className='';return}const[a,b]=at(i);h.style.cssText=`left:${a+c.offsetLeft}px;top:${b+c.offsetTop}px;width:${s}px;height:${s}px;--c:${ink2(i)||(dark?'#55595e':'#c9cfd3')}`;h.className=p<34?'on':''}
  c.onpointerleave=()=>{h.className='';tipAt('')}
- c.onclick=e=>{const i=hit(e);if(i>=0){sel=i;marks();info();if(innerWidth<980)$('#info').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+ c.onclick=e=>{const i=hit(e);if(i>=0){sel=i;marks();info();if(!phone()&&innerWidth<980)$('#info').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  c.onkeydown=e=>{const v={ArrowLeft:flip?-cols:-1,ArrowRight:flip?cols:1,ArrowUp:flip?-1:-cols,ArrowDown:flip?1:cols}[e.key];if(!v)return;e.preventDefault();sel=Math.max(0,Math.min(all-1,sel+v));marks();info()}
 }
 const hit=e=>{const b=$('#cal').getBoundingClientRect(),a=Math.floor((e.clientX-b.left-G.gx)/G.p),d=Math.floor((e.clientY-b.top-G.gy)/G.p),k=G.flip?d:a,q=G.flip?a:d,i=q*G.cols+k;return k<0||q<0||k>=G.cols||i>=G.all?-1:i}
 const label=i=>{const[s,e,a,k]=cell(i),g=wins().filter(w=>w.r[0]<e&&w.r[1]>s).map(w=>w.g.title);return `${a}세${S.unit=='w'?` ${k+1}번째 주`:S.unit=='m'?` ${k+1}번째 달`:''}\n${dot(s)} – ${dot(add(e,-1))}${g.length?'\n'+g.slice(0,3).join(', '):''}`}
 const marks=()=>{
  const o=$('#over');if(!o||!G)return
- const w=$('#cal').offsetLeft,bx=(i,c,s='')=>{const[x,y]=G.at(i);return`<i class="${c}" style="left:${x+w}px;top:${y}px;width:${G.s}px;height:${G.s}px;${s}"></i>`}
+ const w=$('#cal').offsetLeft,v=$('#cal').offsetTop,bx=(i,c,s='')=>{const[x,y]=G.at(i);return`<i class="${c}" style="left:${x+w}px;top:${y+v}px;width:${G.s}px;height:${G.s}px;${s}"></i>`}
  const n=nowAt();let h=n>=0&&n<G.all?bx(n,'now'):''
  if(sel>=0&&sel!=n&&sel<G.all)h+=bx(sel,'now','animation:none')
  if(flash){let j=0;for(let i=0;i<G.all;i++){const c=cell(i),m=mid(c);if(S.unit=='y'?c[0]<flash.r[1]&&c[1]>flash.r[0]:m>=flash.r[0]&&m<flash.r[1])h+=bx(i,'flash',`background:${flash.c};animation-delay:${j++*28}ms`)}flash=null}
@@ -446,7 +452,7 @@ const info=()=>{
  if(p.length)L.push(['diary','',`일기 ${p.length}편`,p[0].text.slice(0,15)+(p[0].text.length>15?'…':'')])
  b.forEach(q=>L.push(['books',q.color,q.title,q.author+', 다 읽음']))
  if(m)L.push(['money','',`${won(m)} 썼어요`,'가계부'])
- const f=s>today()
+ const f=s>today(),z=$('#cap');if(z){z.innerHTML=`${label(sel).split('\n')[0]}${sel==nowAt()?', 지금':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;z.setAttribute('aria-label',z.textContent+', 자세히 보기');z.onclick=()=>$('.sidec').scrollIntoView({behavior:'smooth'})}
  e.innerHTML=`<h2>${a}세${S.unit=='w'?` ${k+1}번째 주`:S.unit=='m'?` ${k+1}번째 달`:''}${sel==nowAt()?', 지금':''}</h2><p class="sub num">${dot(s)} – ${dot(add(t,-1))}</p>${L.length?`<div class="lst">${L.map(q=>`<button data-go="${q[0]}">${q[1]?`<span class="dot" style="background:${q[1]};box-shadow:inset 0 0 0 2px ${q[4]||q[1]}"></span>`:`<span style="flex:none;width:22px;margin:0 -4px;height:22px">${I[q[0]]}</span>`}<span>${esc(q[2])}<small>${esc(q[3])}</small></span></button>`).join('')}</div>`:`<p style="margin-top:10px">${f?'아직 오지 않은 시간이에요.':'이때의 기록은 비어 있어요.'}</p>`}`
  veil()
  $$('[data-go]',e).forEach(q=>q.onclick=()=>{location.hash=q.dataset.go;if(q.dataset.go=='diary'&&p.length)setTimeout(()=>{const z=$(`[data-p="${p[0].id}"]`);if(z)z.scrollIntoView({block:'center',behavior:'smooth'})},420)})
@@ -455,7 +461,7 @@ const winList=()=>{
  const w=S.goals.filter(isDone).sort((a,b)=>span(b)[0]-span(a)[0]),e=$('#wins')
  e.innerHTML=`<h2>물든 시간</h2>${w.length?`<div class="lst">${w.map(g=>`<button data-w="${g.id}"><span class="bd" style="--c:${blend(S.base,g.color)}"></span><span>${esc(g.title)}<small>${pname(g)}</small></span></button>`).join('')}</div>`:`<p class="sub" style="margin-top:8px">월·년 목표를 끝내면 그 기간이 목표 색과 섞여 물들어요.</p><a class="btn" href="#goals" style="display:inline-grid;place-items:center;margin-top:14px;text-decoration:none">목표 세우기</a>`}`
  veil()
- $$('[data-w]',e).forEach(b=>b.onclick=()=>{const g=w.find(x=>x.id==b.dataset.w);flash={r:span(g),c:blend(S.base,g.color)};marks();if(innerWidth<980)$('#cal').scrollIntoView({behavior:'smooth',block:'start'})})
+ $$('[data-w]',e).forEach(b=>b.onclick=()=>{const g=w.find(x=>x.id==b.dataset.w);flash={r:span(g),c:blend(S.base,g.color)};marks();if(phone())view.scrollTo({top:0,behavior:'smooth'});else if(innerWidth<980)$('#cal').scrollIntoView({behavior:'smooth',block:'start'})})
 }
 const born=()=>{
  const o=document.createElement('div');o.className='ob';let v={y:'2002',m:1,d:1}
@@ -1088,7 +1094,7 @@ const sample=()=>{
 const bind=()=>{const f=$('#pdf');if(f)f.onclick=()=>{menu(false);pdfForm()};const l=$('#ml');if(l)l.onclick=()=>menu(!$('#mp2').classList.contains('on'));const g=$('#gear');if(g)g.onclick=()=>{menu(false);settings()};const w=$('#wipe');if(w)w.onclick=()=>{wipe();toast('예시를 지웠어요')}}
 const dock=()=>{const d=$('#dock');if(!d.children.length){d.innerHTML=tabs.map(t=>`<a href="#${t[0]}">${I[t[0]]}<span>${t[1]}</span></a>`).join('')}$$('a',d).forEach((a,i)=>tabs[i][0]==tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));slide(d,'dock',$('[aria-current]',d))}
 const render=()=>{const y=view.scrollTop,ty=tab=='money'&&$('.tx',view)?.scrollTop;tipAt('');({life:lifeView,goals:goalsView,diary:diaryView,money:moneyView,books:booksView})[tab]();bind();slides();view.scrollTop=y;if(ty&&$('.tx',view))$('.tx',view).scrollTop=ty;if(tab=='diary')mini();dock()}
-const parts=w=>{const L=[],go=e=>{for(const c of e.children){if(c.matches('.lifeg,.col,.sidec,.side,.goals,.dia,.dia>div:first-child,.mon,.dw'))go(c);else if(c.matches('.poster')){L.push([c,'::before'],[c.firstElementChild])}else L.push([c])}};go(w);return L}
+const parts=w=>{const L=[],go=e=>{for(const c of e.children){if(c.matches('.lifeg,.col,.sidec,.side,.goals,.dia,.dia>div:first-child,.mon,.dw'))go(c);else if(c.matches('.poster')){L.push([c,'::before'],[c.firstElementChild]);if(c.lastElementChild.offsetParent)L.push([c.lastElementChild])}else L.push([c])}};go(w);return L}
 let ghost=null
 const swap=(f,d)=>{
  const old=$('.wrap',view);if(!old||calm.matches||document.hidden||!old.animate){f();return}
@@ -1109,7 +1115,7 @@ const route=()=>{
  tab=n;dock();cancelAnimationFrame(hop);hop=requestAnimationFrame(()=>{hop=requestAnimationFrame(()=>swap(go,d))})
 }
 addEventListener('hashchange',()=>{if(S.birth&&!$('.ob'))route()})
-let rw=0;const ro=new ResizeObserver(()=>{if(rw==view.clientWidth){if(tab=='diary')mini();return}rw=view.clientWidth;delete was.dock;dock();slides();if($('.ob')){drawCal();return}if(tab=='life')drawCal();if(tab=='money'&&$('#san')){const k=mp=='y'?String(md.getFullYear()):ymd(md).slice(0,7);sankey(S.tx.filter(x=>x.d.startsWith(k)))}if(tab=='diary')mini();if(tab=='books'&&bcols!=colsNow())render()});ro.observe(view)
+let rw=0,rh=0;const ro=new ResizeObserver(()=>{if(rw==view.clientWidth){if(tab=='diary')mini();if(tab=='life'&&rh!=view.clientHeight)drawCal();rh=view.clientHeight;return}rh=view.clientHeight;rw=view.clientWidth;delete was.dock;dock();slides();if($('.ob')){drawCal();return}if(tab=='life')drawCal();if(tab=='money'&&$('#san')){const k=mp=='y'?String(md.getFullYear()):ymd(md).slice(0,7);sankey(S.tx.filter(x=>x.d.startsWith(k)))}if(tab=='diary')mini();if(tab=='books'&&bcols!=colsNow())render()});ro.observe(view)
 
 const stuck=()=>{
  hold=true;dress();tab='life';render()
