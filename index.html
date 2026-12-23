@@ -5,6 +5,7 @@
 <title>my life</title>
 <meta name="description" content="100년 달력, 목표, 일기, 가계부, 책장을 한곳에 적는 앱">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://dapi.kakao.com https://www.googleapis.com; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -243,11 +244,12 @@ const thumb=k=>small[k]||(small[k]=canvas(k,96,60).toDataURL())
 const paintBg=k=>{if(big[k])return big[k];const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(canvas(k,320,200),0,0,1600,1000);const d=x.getImageData(0,0,1600,1000),e=d.data,q=art[k].t=='dark'?11:9;for(let i=0;i<e.length;i+=4){const n=(Math.random()-.5)*q;e[i]+=n;e[i+1]+=n;e[i+2]+=n}x.putImageData(d,0,0);return big[k]=c.toDataURL('image/jpeg',.9)}
 const plain={white:{n:'화이트',t:'light',c:'#ffffff',g:'linear-gradient(160deg,#ffffff 30%,#f1f4f5)'},black:{n:'블랙',t:'dark',c:'#000000',g:'linear-gradient(160deg,#000000 30%,#0e1012)'}}
 
-const start=()=>({birth:'',span:100,unit:'w',fit:false,base:'#3fae7f',mix:{},v:4,gap:12,rim:45,pane:100,pb:4,shape:'round',bg:{id:'white',blur:0,dim:0,photo:'',tone:'light'},goals:[],posts:[],tx:[],books:[],shelf:'머문 문장들',genres:['한국문학','고전 소설','외국 소설','외국 수필','인문·과학','실용'],group:'all',sort:'end',kakao:'',draft:''})
+const start=()=>({birth:'',span:100,unit:'w',fit:false,base:'#3fae7f',mix:{},v:4,gap:12,rim:45,pane:100,pb:4,shape:'round',bg:{id:'white',blur:0,dim:0,photo:'',tone:'light'},goals:[],posts:[],tx:[],books:[],shelf:'머문 문장들',genres:['한국문학','고전 소설','외국 소설','외국 수필','인문·과학','실용'],group:'all',sort:'end',kakao:'',draft:'',remind:'d',bkAt:'',bkAsk:''})
 let S=start(), tab='life', dbp=null, timer, sel=-1, flash=null
 const open=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('my-hundred-years',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}))
 const load=async()=>{try{const d=await open();return await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}catch(e){return null}}
 const put=async()=>{clearTimeout(timer);timer=0;try{const d=await open();d.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'s')}catch(e){}}
+const box=async(m,f)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('kv',m);let v;f(t.objectStore('kv'),x=>v=x);t.oncomplete=()=>ok(v);t.onerror=t.onabort=()=>no(t.error)})}
 const save=()=>{clearTimeout(timer);timer=setTimeout(put,150)}
 addEventListener('pagehide',()=>{if(timer)put()})
 
@@ -720,7 +722,9 @@ const settings=()=>{
  <div class="two"><label class="f"><span>달력 배경 진하기</span><input type="range" id="pn" min="0" max="100" value="${S.pane}"></label><label class="f"><span>달력 배경 블러</span><input type="range" id="pbl" min="0" max="24" value="${S.pb}"></label></div>
  <div class="f"><span>살아온 시간의 색</span><div class="sw" id="bs">${['#3fae7f','#5b9df0','#ff9d7a','#e58fb0','#ffc93c','#5b7785'].map(c=>`<button data-c="${c}" style="background:${c}" aria-label="색 ${c}" aria-pressed="${c==S.base}"></button>`).join('')}<label class="pick" aria-label="다른 색 고르기"><input type="color" value="${S.base}"></label></div></div>
  <div class="two"><label class="f"><span>태어난 날</span><input class="in" type="date" id="sb" value="${S.birth}" min="1920-01-01" max="${ymd(today())}"></label><label class="f"><span>달력 길이</span><select class="in" id="ss">${[80,90,100,110,120].map(n=>`<option ${n==S.span?'selected':''} value="${n}">${n}년</option>`).join('')}</select></label></div>
- <div class="f"><span>기록</span><p class="sub">기록은 이 기기의 이 앱에만 저장돼요. 가끔 백업 파일을 남겨 두면 다른 기기로 옮기거나 되살릴 수 있어요.</p><div class="row" style="flex-wrap:wrap"><button class="btn lt" id="bks">백업 저장</button><label class="btn lt" style="display:inline-grid;place-items:center;cursor:pointer" tabindex="0">백업 불러오기<input type="file" id="bkf" accept=".json,application/json" hidden></label>${hasEx()?'<button class="btn lt" id="sw">예시만 지우기</button>':'<button class="btn lt" id="sa">예시 채우기</button>'}<button class="btn lt" id="sr">처음부터 다시</button></div></div></div>`
+ <div class="f"><span>자동 백업</span><p class="sub">하루에 한 번, 앱을 처음 열 때 그때까지의 기록을 앱 안에 보관해요. 최근 7번까지 남아요.</p>${keeps.length?`<div class="row"><select class="in grow" id="kpd" aria-label="되돌릴 날짜">${[...keeps].reverse().map(k=>`<option value="${esc(k)}">${esc(new Date(k.slice(2)+'T00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'}))}</option>`).join('')}</select><button class="btn lt" id="kpb">되돌리기</button></div>`:'<p class="sub">아직 보관된 기록이 없어요.</p>'}</div>
+ <div class="f"><span>백업 파일 저장 알림</span><div>${seg('rmd',[['d','매일'],['w','매주'],['n','끄기']],S.remind)}</div></div>
+ <div class="f"><span>기록</span><p class="sub">앱을 지우면 앱 안의 기록과 자동 백업도 함께 사라져요. 백업 파일을 저장해 두면 되살릴 수 있어요.${S.bkAt?` 마지막 파일 저장은 ${esc(S.bkAt.replaceAll('-','.'))}이에요.`:''}</p><div class="row" style="flex-wrap:wrap"><button class="btn lt" id="bks">백업 저장</button><label class="btn lt" style="display:inline-grid;place-items:center;cursor:pointer" tabindex="0">백업 불러오기<input type="file" id="bkf" accept=".json,application/json" hidden></label>${hasEx()?'<button class="btn lt" id="sw">예시만 지우기</button>':'<button class="btn lt" id="sa">예시 채우기</button>'}<button class="btn lt" id="sr">처음부터 다시</button></div></div></div>`
  if(!dlg.open)dlg.showModal();slides();dlg.scrollTop=y
  const re=()=>soft(()=>{save();dress();render();if(dlg.open)settings()})
  $('#sx').onclick=()=>dlg.close()
@@ -733,8 +737,9 @@ const settings=()=>{
  $('#sb').onchange=e=>{const v=e.target.value;if(v&&v>='1920-01-01'&&v<=ymd(today())){S.birth=v;sel=-1;re()}}
  $('#ss').onchange=e=>{S.span=+e.target.value;sel=-1;re()}
  if($('#sw'))$('#sw').onclick=()=>{wipe();settings()};if($('#sa'))$('#sa').onclick=()=>{sample();re()}
+ onseg('rmd',v=>{S.remind=v;re()});if($('#kpb'))$('#kpb').onclick=()=>recall($('#kpd').value)
  $('#bks').onclick=backup;$('#bkf').onchange=e=>{const f=e.target.files[0];if(f)openBackup(f)}
- $('#sr').onclick=e=>{const q=e.target;if(!q.dataset.ok){q.dataset.ok=1;q.textContent='모든 기록을 지울까요? 한 번 더 누르기';return}S=start();sel=-1;put();dlg.close();dress();location.hash='life';render();born()}
+ $('#sr').onclick=e=>{const q=e.target;if(!q.dataset.ok){q.dataset.ok=1;q.textContent='기록과 자동 백업을 모두 지울까요? 한 번 더 누르기';return}S=start();sel=-1;forget();put();dlg.close();dress();location.hash='life';render();born()}
 }
 const bright=u=>new Promise(ok=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let l=0,X=0,Y=0,C=0,n=d.length/4
  for(let j=0;j<d.length;j+=4){const h=hsl('#'+[0,1,2].map(q=>p2(d[j+q].toString(16))).join('')),k=(Math.max(d[j],d[j+1],d[j+2])-Math.min(d[j],d[j+1],d[j+2]))/255;l+=(d[j]*.3+d[j+1]*.59+d[j+2]*.11)/255;C+=k;X+=k*Math.cos(h[0]*Math.PI/180);Y+=k*Math.sin(h[0]*Math.PI/180)}
@@ -845,20 +850,51 @@ const pdfMoney=async(yr,y,m,all)=>{
  return P.done('가계부, '+name)
 }
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1
-const share=async(f,ok)=>{try{await navigator.share({files:[f]});toast(ok)}catch(e){if(e?.name!='AbortError')toast('저장 창을 열지 못했어요. 다시 눌러 주세요')}}
-const give=async(name,blob,ok='PDF를 저장했어요')=>{
+const share=async(f,ok,did)=>{try{await navigator.share({files:[f]});did?.();toast(ok)}catch(e){if(e?.name!='AbortError')toast('저장 창을 열지 못했어요. 다시 눌러 주세요')}}
+const give=async(name,blob,ok='PDF를 저장했어요',did)=>{
  const f=new File([blob],name,{type:blob.type});
- if(!inside&&ios&&navigator.canShare?.({files:[f]})){if(navigator.userActivation?.isActive)return share(f,ok);toast('파일이 준비됐어요','저장하기',()=>share(f,ok),60000);return}
- if(!inside){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast(ok);return}
+ if(!inside&&ios&&navigator.canShare?.({files:[f]})){if(navigator.userActivation?.isActive)return share(f,ok,did);toast('파일이 준비됐어요','저장하기',()=>share(f,ok,did),60000);return}
+ if(!inside){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);did?.();toast(ok);return}
  let d=null;try{d=window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(k=>setTimeout(()=>k(null),10000))]):null}catch(e){}
  if(!d){toast('여기서는 저장할 수 없어요. 내려받은 HTML 파일에서 저장해 주세요');return}
- try{await d.save({filename:name,data:blob});toast(ok)}catch(e){toast(e?.code=='declined'?'저장을 취소했어요':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요')}
+ try{await d.save({filename:name,data:blob});did?.();toast(ok)}catch(e){toast(e?.code=='declined'?'저장을 취소했어요':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요')}
 }
-const backup=()=>{const{kakao,...o}=S,n=new Date;give(`my life 백업 ${ymd(n)}.json`,new Blob([JSON.stringify({app:'my-life',saved:n.toISOString(),data:o})],{type:'application/json'}),'백업 파일을 저장했어요')}
+const bare=()=>{const{kakao,bkAt,bkAsk,...o}=S;return o}
+const backup=()=>{const n=new Date;give(`my life 백업 ${ymd(n)}.json`,new Blob([JSON.stringify({app:'my-life',saved:n.toISOString(),data:bare()})],{type:'application/json'}),'백업 파일을 저장했어요',()=>{S.bkAt=ymd(n);save()})}
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a^=a>>>15;b^=b>>>13;return(a>>>0).toString(36)+'-'+(b>>>0).toString(36)+'-'+s.length.toString(36)}
+let keeps=[]
+const isB=k=>k.startsWith('b:'),pics=t=>t.match(/"p:[a-z0-9-]+"/g)?.map(x=>x.slice(1,-1))||[]
+const keep=async()=>{
+ const k='b:'+ymd(today());if(!S.birth||$('.ob')||keeps.includes(k))return
+ try{
+  const has=['goals','posts','tx','books'].some(q=>S[q].some(x=>!x.ex)),ph={}
+  const js=has?JSON.stringify(bare(),(_,v)=>{if(typeof v!='string'||v.length<500||!v.startsWith('data:image/'))return v;const h='p:'+hash(v);ph[h]=v;return h}):''
+  keeps=await box('readwrite',(st,out)=>{const q=st.getAllKeys();q.onsuccess=()=>{
+   const K=q.result.map(String),B=K.filter(isB).sort();out(B);if(!has||B.includes(k))return
+   for(const h in ph)if(!K.includes(h))st.put(ph[h],h)
+   st.put(js,k);const all=[...B,k].sort(),live=all.slice(-7);all.slice(0,-7).forEach(x=>st.delete(x));out(live)
+   const use=new Set;let n=live.length;live.forEach(x=>{const g=st.get(x);g.onsuccess=()=>{pics(g.result||'').forEach(h=>use.add(h));if(!--n)K.filter(h=>h.startsWith('p:')&&!use.has(h)).forEach(h=>st.delete(h))}})
+  }})
+ }catch(e){}
+}
+const recall=async k=>{
+ let o=null
+ try{const ph={},js=await box('readonly',(st,out)=>{const q=st.get(k);q.onsuccess=()=>{out(q.result);pics(q.result||'').forEach(h=>{const g=st.get(h);g.onsuccess=()=>ph[h]=g.result})}});o=clean(JSON.parse(js,(_,v)=>typeof v=='string'&&ph[v]||v))}catch(e){}
+ if(!o){toast('이 날짜의 백업을 열지 못했어요. 다른 날짜를 골라 주세요');return}
+ swapIn(o)
+}
+const forget=()=>{keeps=[];box('readwrite',st=>{const q=st.getAllKeys();q.onsuccess=()=>q.result.filter(k=>/^[bp]:/.test(k)).forEach(k=>st.delete(k))}).catch(()=>{})}
+const nudge=()=>{
+ const t=ymd(today());if(S.remind=='n'||!S.birth||$('.ob')||S.bkAsk==t||S.bkAt==t||!['goals','posts','tx','books'].some(q=>S[q].some(x=>!x.ex)))return
+ if(S.remind=='w'&&S.bkAt){const d=new Date(S.bkAt+'T00:00');d.setDate(d.getDate()+7);if(ymd(d)>t)return}
+ S.bkAsk=t;save();toast(S.remind=='w'?'이번 주 백업 파일을 저장할까요?':'오늘 백업 파일을 저장할까요?','저장하기',backup,15000)
+}
+const daily=async()=>{await keep();nudge()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)daily()})
 const clean=o=>{
  const b=start(),str=(v,n=20000)=>typeof v=='string'?v.slice(0,n):'',col=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',num=(v,a,z,d)=>Number.isFinite(+v)&&v!==null?Math.min(z,Math.max(a,+v)):d,one=(v,L)=>L.includes(v)?v:L[0],arr=v=>Array.isArray(v)?v:[],img=v=>/^data:image\/[a-z+.-]+[;,]/.test(v)?v:'',url=v=>/^https:\/\//.test(v)?str(v,2000):img(v),id=()=>uid()
  if(!dt(o.birth))return null
- Object.assign(b,{birth:o.birth,span:num(o.span,80,120,100),unit:one(o.unit,['w','m','y']),fit:!!o.fit,base:col(o.base,b.base),gap:num(o.gap,8,55,12),rim:num(o.rim,0,100,45),pane:num(o.pane,0,100,100),pb:num(o.pb,0,24,4),shape:one(o.shape,['round','sq']),shelf:str(o.shelf,20)||b.shelf,group:one(o.group,['all','genre','author','year']),sort:one(o.sort,['end','start','title']),draft:str(o.draft)})
+ Object.assign(b,{birth:o.birth,span:num(o.span,80,120,100),unit:one(o.unit,['w','m','y']),fit:!!o.fit,base:col(o.base,b.base),gap:num(o.gap,8,55,12),rim:num(o.rim,0,100,45),pane:num(o.pane,0,100,100),pb:num(o.pb,0,24,4),shape:one(o.shape,['round','sq']),shelf:str(o.shelf,20)||b.shelf,group:one(o.group,['all','genre','author','year']),sort:one(o.sort,['end','start','title']),remind:one(o.remind,['d','w','n']),draft:str(o.draft)})
  for(const[k,v]of Object.entries(o.mix||{}))if(/^#[0-9a-f]{6}\|#[0-9a-f]{6}$/i.test(k)&&col(v))b.mix[k]=v
  const g=o.bg||{},ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(g.photo)?g.photo:'';b.bg={id:one(g.id,['white',...Object.keys(plain),...Object.keys(art),...Object.keys(looks),...(ph?['photo']:[])]),blur:num(g.blur,0,40,0),dim:num(g.dim,0,60,0),photo:ph,tone:one(g.tone,['light','dark']),...(g.pal?{pal:{t:one(g.pal.t,['light','dark']),h:num(g.pal.h,0,360,210),c:num(g.pal.c,0,1,0)}}:{})}
  b.goals=arr(o.goals).filter(q=>q&&(q.scope=='m'?/^\d{4}-\d\d$/:/^\d{4}$/).test(q.period)).map(q=>({id:id(),title:str(q.title,200),scope:q.scope=='m'?'m':'y',period:q.period,kind:one(q.kind,['day','count','todo']),target:Math.round(num(q.target,0,500,0)),color:col(q.color,'#5b9df0'),checks:arr(q.checks).filter(dt),n:Math.round(num(q.n,0,500,0)),todos:arr(q.todos).map(t=>({t:str(t?.t,300),d:!!t?.d})),ex:!!q.ex}))
@@ -871,11 +907,14 @@ const clean=o=>{
 const openBackup=async(f,done)=>{
  let o=null;try{const j=JSON.parse(await f.text());o=j?.app=='my-life'&&j.data?clean(j.data):null}catch(e){}
  if(!o){toast('my life 백업 파일이 아니에요. 다른 파일을 골라 주세요');return}
+ swapIn(o,done)
+}
+const swapIn=(o,done)=>{
  const old=S;dlg.className='';cur=null
  dlg.innerHTML=`<div class="dl"><h2>이 백업으로 바꿀까요?</h2><p>목표 ${o.goals.length}개, 일기 ${o.posts.length}편, 가계부 내역 ${o.tx.length}건, 책 ${o.books.length}권이 들어 있어요.${old.birth&&(old.goals.length+old.posts.length+old.tx.length+old.books.length)?' 지금 이 기기에 있는 기록은 백업 내용으로 바뀌어요.':''}</p><div class="row"><span class="grow"></span><button class="btn lt" id="bno">그만두기</button><button class="btn" id="byes">바꾸기</button></div></div>`
  if(!dlg.open)dlg.showModal();$('#bno').onclick=()=>dlg.close()
  const use=q=>{S=q;sel=-1;gm=gy=md=null;opened=null;tinies.clear();dress();render();put()}
- $('#byes').onclick=()=>{const had=old.birth&&!$('.ob');o.kakao=old.kakao;dlg.close();done?.();use(o);toast('백업을 불러왔어요',had?'되돌리기':'',()=>use(old),12000)}
+ $('#byes').onclick=()=>{const had=old.birth&&!$('.ob');o.kakao=old.kakao;o.bkAt=old.bkAt;o.bkAsk=old.bkAsk;dlg.close();done?.();use(o);toast('백업을 불러왔어요',had?'되돌리기':'',()=>use(old),12000)}
 }
 let making=false
 const pdfForm=()=>{
@@ -976,6 +1015,7 @@ const boot=async d=>{
  if(S.bg.photo&&!S.bg.pal){S.bg.pal=await bright(S.bg.photo);S.bg.tone=S.bg.pal.t;save()}
  dress();if(S.birth){route();if(d?.top)view.scrollTop=d.top;dphotos=d?.pics||[];if(d?.f){const f=d.f,by=(k)=>S[k].find(x=>x.id==f.id);gm=gm||new Date(today().getFullYear(),today().getMonth(),1);gy=gy||today().getFullYear();md=md||gm;if(f.kind=='goal')goalForm(by('goals'),f.scope);if(f.kind=='tx')txForm(by('tx'));if(f.kind=='book')bookForm(by('books'),f.fin);if(f.kind=='post'&&by('posts'))postForm(by('posts'));if(cur){Object.assign(cur.v,f.v);const c=cur;form(c)}}}
  else{tab='life';render();born()}
+ daily()
  document.fonts?.ready.then(()=>{if(tab=='life')drawCal()})
 }
 boot()
