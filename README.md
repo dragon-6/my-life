@@ -74,7 +74,7 @@ Safari와 홈 화면 앱은 기록을 따로 저장합니다. 기록은 홈 화�
 
 `index.html`을 고쳐서 push하면 됩니다. 앱을 한두 번 다시 열면 새 버전이 나옵니다.
 앱이 연결할 수 있는 주소는 `index.html` 위쪽의 `Content-Security-Policy`에 정해 두었습니다. 다른 API를 쓰려면 `connect-src`에 주소를 추가하세요.
-폰트나 아이콘을 바꿨다면 `sw.js`의 `my-life-v1`을 `v2`로 올려야 새 파일을 받습니다.
+폰트나 아이콘을 바꿨다면 `sw.js`의 `my-life-v4`를 `v5`로 올려야 새 파일을 받습니다.
 
 ## 폰트
 

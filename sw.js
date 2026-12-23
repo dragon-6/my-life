@@ -1,4 +1,4 @@
-const APP = 'my-life-v1'
+const APP = 'my-life-v4'
 const COVERS = 'my-life-covers'
 const FILES = [
   './',
