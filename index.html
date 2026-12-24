@@ -684,12 +684,13 @@ const txs=A=>{
  $$('[data-x]').forEach(b=>b.onclick=()=>txForm(S.tx.find(x=>x.id==b.dataset.x)))
  if(mday||mcat)$('#allx').onclick=()=>{mday=mcat='';$$('[data-day]').forEach(q=>q.setAttribute('aria-pressed',false));txs(A)}
 }
+const tw=(t,w,z)=>{const x=(tw.c=tw.c||document.createElement('canvas').getContext('2d'));x.font=`${w} ${z}px "Pretendard Variable",sans-serif`;return x.measureText(t).width}
 const sankey=(A,s=$('#san'),wide)=>{
  if(!s)return
  const a=by(A,'in'),b=by(A,'out'),i=sum(A,'in'),o=sum(A,'out'),tot=Math.max(i,o)
  const L=Object.entries(a).sort((x,y)=>y[1]-x[1]).map(x=>[x[0],x[1],INC]),R=outs.filter(c=>b[c[0]]).map(c=>[c[0],b[c[0]],c[1]]).sort((x,y)=>y[1]-x[1])
  if(o>i)L.push(['모자란 돈',o-i,'#8a979d']);if(i>o)R.push(['남은 돈',i-o,LEFT])
- const W=wide||s.clientWidth||600,sm=W<560,mr=sm?78:122,nw=12,top=8,nn=Math.max(L.length,R.length),bx=!wide&&s.closest('.pgd .pgs'),fit=bx?Math.max(nn*33,bx.clientHeight-(s.previousElementSibling?.offsetHeight||0)-44)-top*2:0,gp=fit?4:sm?7:13,m0=fit?Math.min(30,fit/nn-gp):34,hh=v=>Math.max(2.5,v*k),slot=v=>Math.max(hh(v),m0)+gp,full=D=>D.reduce((z,x)=>z+slot(x[1]),0);let k=(sm?250:330)/tot;if(fit){let a=0,b=fit/tot;for(let n=0;n<24;n++){k=(a+b)/2;Math.max(full(L),full(R),tot*k)>fit?b=k:a=k}k=a}
+ const W=wide||s.clientWidth||600,sm=W<560,wd=D=>Math.min(sm?96:122,Math.max(sm?52:122,...D.map(x=>12+Math.max(tw(x[0],600,14),tw(man(x[1]).replace(/\d/g,'0')+'원',500,13))))),mr=sm&&!wide?Math.max(wd(L),wd(R)):sm?78:122,nw=12,top=8,nn=Math.max(L.length,R.length),bx=!wide&&s.closest('.pgd .pgs'),fit=bx?Math.max(nn*33,Math.min(170+nn*36,bx.clientHeight-(s.previousElementSibling?.offsetHeight||0)-44))-top*2:0,gp=fit?4:sm?7:13,m0=fit?Math.min(30,fit/nn-gp):34,hh=v=>Math.max(2.5,v*k),slot=v=>Math.max(hh(v),m0)+gp,full=D=>D.reduce((z,x)=>z+slot(x[1]),0);let k=(sm?250:330)/tot;if(fit){let a=0,b=fit/tot;for(let n=0;n<24;n++){k=(a+b)/2;Math.max(full(L),full(R),tot*k)>fit?b=k:a=k}k=a}
  const kc=k*.52,hl=L.reduce((z,x)=>z+slot(x[1]),0),hr=R.reduce((z,x)=>z+slot(x[1]),0),H=Math.max(hl,hr,tot*k)+top*2,ch=Math.max(tot*kc,sm?108:140),kk=ch/tot,cy=(H-ch)/2,cw=sm?12:14,xa=mr,xb=W/2-cw/2,xc=W-mr-nw
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px'
  let h='<defs>',g=''
