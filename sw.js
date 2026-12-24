@@ -1,4 +1,4 @@
-const APP = 'my-life-v4'
+const APP = 'my-life-v5'
 const COVERS = 'my-life-covers'
 const FILES = [
   './',
@@ -8,7 +8,16 @@ const FILES = [
   './fonts/gowun-batang-korean-700.woff2',
   './fonts/gowun-batang-latin-400.woff2',
   './fonts/gowun-batang-latin-700.woff2',
+  './fonts/black-han-sans-korean.woff2',
+  './fonts/black-han-sans-latin.woff2',
+  './fonts/do-hyeon-korean.woff2',
+  './fonts/do-hyeon-latin.woff2',
+  './fonts/hahmlet-korean.woff2',
+  './fonts/hahmlet-latin.woff2',
+  './fonts/song-myung-korean.woff2',
+  './fonts/song-myung-latin.woff2',
   './icons/icon-192.png',
+  './icons/birthday.png',
   './icons/apple-touch-icon.png'
 ]
 
@@ -58,9 +67,11 @@ async function cover(req) {
   if (old) return old
   const r = await fetch(req)
   if (r.ok || r.type == 'opaque') {
-    await box.put(req, r.clone())
-    const all = await box.keys()
-    if (all.length > 300) await box.delete(all[0])
+    try {
+      await box.put(req, r.clone())
+      const all = await box.keys()
+      if (all.length > 600) await box.delete(all[0])
+    } catch (e) {}
   }
   return r
 }
