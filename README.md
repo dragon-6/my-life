@@ -3,23 +3,6 @@
 100년 달력, 목표와 추억, 일기, 가계부, 책장을 한곳에 적는 웹앱입니다.
 아이폰 홈 화면에 추가하면 앱처럼 열리고, 인터넷이 없어도 쓸 수 있습니다.
 
-## 올리기 (GitHub Pages)
-
-1. GitHub에서 `my-life`라는 **공개(Public)** 저장소를 만듭니다. README는 추가하지 않습니다.
-2. 이 폴더에서 아래 명령을 실행합니다.
-
-   ```bash
-   git init
-   git add .
-   git commit -m "my life"
-   git branch -M main
-   git remote add origin https://github.com/내아이디/my-life.git
-   git push -u origin main
-   ```
-
-3. 저장소의 **Settings > Pages**에서 Source를 **Deploy from a branch**로, Branch를 **main**과 **/(root)**로 고르고 저장합니다.
-4. 1~2분 뒤 `https://내아이디.github.io/my-life/` 주소가 열립니다.
-
 ## 아이폰에 넣기
 
 1. **Safari**로 위 주소를 엽니다.
